@@ -22,10 +22,10 @@
 \author{Alexandre Alves\inst{1}, Bruno Monteiro\inst{1}, Carlos Martins\inst{1}, Gabriel Rocha\inst{1}}
 
 \address{Programa de Pós-Graduação em Ciência da Computação (PPGCO)\\
-  Universidade Federal de Uberlândia (UFU) -- Uberlândia -- MG -- Brasil
-  \email{\parbox{.95\textwidth}{\centering\ttfamily\small
-    alexandre.henrick@ufu.br, bruno.monteiro@ufu.br,\\
-    carlos.martins1@ufu.br, gabriel.gomes1@ufu.br}}
+Universidade Federal de Uberlândia (UFU) -- Uberlândia -- MG -- Brasil
+\email{\parbox{.95\textwidth}{\centering\ttfamily\small
+alexandre.henrick@ufu.br, bruno.monteiro@ufu.br,\\
+carlos.martins1@ufu.br, gabriel.gomes1@ufu.br}}
 }
 
 \begin{document}
@@ -33,11 +33,11 @@
     \maketitle
 
     \begin{abstract}
-        A fazer
+        Media transcription services for prosecution offices concentrate sensitive data: recordings and transcripts of judicial proceedings, personal data of victims and witnesses, and the cases each prosecutor works on. This paper reports the application of secure software engineering practices to such a service, modeled as a fictional case with realistic components. Threat modeling with STRIDE produced 16 threats, each treated as a risk under the NIST CSF 2.0. The three highest technical risks became security requirements, catalogued vulnerabilities and architecture decisions; two decisions were implemented in a Spring Boot prototype with tests written before the code and verified with ZAP, which found no high-severity alert. Detection rules and a DevSecOps pipeline close the cycle. The main contribution is end-to-end traceability, from each threat to the test and evidence that confirm its control.
     \end{abstract}
 
     \begin{resumo}
-        A fazer
+        Serviços de transcrição de mídias para o Ministério Público concentram dados sensíveis: gravações e transcrições de processos, dados pessoais de vítimas e testemunhas e a relação de processos de cada promotor. Este artigo relata a aplicação de práticas de engenharia de software seguro a um serviço desse tipo, modelado como caso fictício com componentes realistas. A modelagem de ameaças com STRIDE produziu 16 ameaças, tratadas como riscos segundo o NIST CSF 2.0. Os três riscos técnicos mais altos viraram requisitos de segurança, vulnerabilidades catalogadas e decisões de arquitetura; duas decisões foram implementadas em um protótipo Spring Boot com testes escritos antes do código e verificadas com o ZAP, que não encontrou alerta de risco alto. Regras de detecção e um \textit{pipeline} DevSecOps fecham o ciclo. A principal contribuição é a rastreabilidade de ponta a ponta, de cada ameaça ao teste e à evidência que confirmam seu controle.
     \end{resumo}
 
     \section{Introdução}
@@ -45,14 +45,20 @@
 
     Os Ministérios Públicos estaduais lidam com um volume crescente de mídias anexadas a processos, como gravações de depoimentos, oitivas e inquéritos, muitas delas com horas de duração. Para usar esse material, o promotor precisa ouvi-lo por inteiro ou depender de uma transcrição manual que é lenta e cara. Modelos de reconhecimento de fala treinados em larga escala tornaram viável a transcrição automática de áudios longos e em vários idiomas, incluindo o português \cite{radford:23}. Com isso, surgem serviços que, além de transcrever, permitem consultar o texto transcrito com apoio de inteligência artificial (IA).
 
-    Um serviço desse tipo, porém, concentra informação sensível. As mídias e as transcrições trazem dados de processos sigilosos e dados pessoais de vítimas, testemunhas e investigados, e o próprio uso do serviço revela em quais processos cada promotor atua. O serviço depende ainda de sistemas que não controla: o Sistema Processos do Estado, o provedor de identidade institucional e uma IA externa acessada por API. Além disso, é compartilhado por todos os promotores do Estado, que não devem ter acesso aos dados uns dos outros. Uma falha de autorização ou de integração expõe processos sigilosos e dados pessoais.
+    Um serviço desse tipo, porém, concentra informação sensível. As mídias e as transcrições trazem dados de processos sigilosos e dados pessoais de vítimas, testemunhas e investigados, e o próprio uso do serviço revela em quais processos cada promotor atua. O serviço depende ainda de sistemas que não controla: o Sistema Processos do Estado, que possui os dados dos processos e as mídias, o provedor de identidade institucional e uma IA externa acessada por API. Além disso, é compartilhado por todos os promotores do Estado, que não devem ter acesso aos dados uns dos outros. Uma falha de autorização ou de integração expõe processos sigilosos e dados pessoais.
 
     Em sistemas com esse perfil, a segurança precisa ser tratada desde a concepção e ao longo de todo o ciclo de desenvolvimento,
     e não acrescentada depois que o software está pronto \cite{mcgraw:06}. É essa a proposta de processos como o SDL (\textit{Security Development Lifecycle}) \cite{howard:06} e o SSDF (\textit{Secure Software Development Framework}) \cite{nist:ssdf}, que encadeiam a análise de ameaças, os requisitos de segurança, o projeto, a codificação e a verificação.
 
-    Este artigo relata a aplicação dessas práticas a um serviço de transcrição de mídias por IA para um Ministério Público (MP) estadual, desenvolvido como trabalho da disciplina de Engenharia de Software Seguro. O serviço é um caso fictício, mas modelado com componentes e restrições próximos dos de um sistema real. Sobre ele foram aplicadas, em sequência, a modelagem de ameaças com STRIDE e casos de abuso \cite{kohnfelder:99,shostack:14}, a priorização e o tratamento dos riscos segundo o NIST CSF (\textit{Cybersecurity Framework}) 2.0 \cite{nist:csf2}, a arquitetura segura, a implementação de duas práticas de código seguro com os testes definidos antes do código e a verificação dinâmica do protótipo com o ZAP (\textit{Zed Attack Proxy}). A principal contribuição é a rastreabilidade entre essas etapas. Cada prática implementada remonta a uma ameaça, a um risco, a um requisito de segurança e a uma vulnerabilidade catalogada, e termina em testes automatizados e em evidências de verificação.
-
-    O restante do artigo está organizado da seguinte forma. A Subseção~\ref{sec:servico} apresenta o serviço analisado. A Seção~\ref{sec:stride} descreve a modelagem de ameaças; a Seção~\ref{sec:riscos}, a priorização e o tratamento dos riscos; a Seção~\ref{sec:arquitetura-segura}, os requisitos e as decisões de arquitetura segura; a Seção~\ref{sec:codigo-seguro}, a implementação das práticas de código seguro; e a Seção~\ref{sec:verificacao}, a verificação de vulnerabilidades. As Seções~\ref{sec:monitoramento} e \ref{sec:devsecops} abordam, respectivamente, o monitoramento e a detecção de intrusões e o \textit{pipeline} DevSecOps, e a Seção~\ref{sec:conclusao} apresenta as conclusões.
+    Este artigo relata a aplicação dessas práticas a um serviço de transcrição de mídias por I.A para um
+    Ministério Público estadual, desenvolvido como trabalho da disciplina de Engenharia de Software Seguro. O
+    serviço é um caso fictício, mas modelado com componentes e restrições próximos dos de um sistema real, e é
+    apresentado na Seção~\ref{sec:servico}. Sobre ele, o grupo executou em sequência: a modelagem de ameaças
+    com STRIDE \cite{kohnfelder:99,shostack:14} (Seção 2); a análise dos riscos e o seu tratamento segundo o
+    NIST CSF 2.0 \cite{nist:csf2} (Seção 3); a definição de requisitos e decisões de arquitetura segura (Seção
+    4); a implementação de duas práticas de código seguro em um protótipo, com os testes definidos antes do
+    código (Seção 5); a verificação dinâmica do protótipo com o ZAP (Seção 6); a definição de eventos e regras
+    (Seção 7); e o planejamento de um \textit{pipeline} DevSecOps (Seção 8). A principal contribuição é a rastreabilidade entre essas etapas: cada prática implementada remonta a uma ameaça, a um risco, a um requisito de segurança e a uma vulnerabilidade catalogada, e termina em testes automatizados e em evidências de verificação.
 
     \subsection{O serviço analisado}
     \label{sec:servico}
@@ -67,7 +73,7 @@
         \label{fig:hld}
     \end{figure}
 
-    Algumas fronteiras de escopo restringem o que pode ser modelado. As mídias são incluídas nos processos por atores externos, como polícia e cartórios, dentro do Sistema Processos. O serviço apenas lê processos e mídias pela API desse sistema e nunca escreve nele, e o promotor não faz \textit{upload} de arquivos. O serviço confia na decisão de autorização por processo devolvida por essa API, mas não confia no conteúdo do arquivo recebido, cujo formato, tamanho e ausência de conteúdo malicioso são validados antes da cópia para o Storage. O cadastro e a desativação de promotores ficam no provedor de identidade institucional: o Backend apenas valida o token de identidade emitido por ele e cria a sessão local. No chat, o Backend chama a IA diretamente, e o histórico da conversa fica em memória e é descartado quando o chat é encerrado. A Tabela~\ref{tab:ativos} lista os ativos que orientaram a modelagem de ameaças. Os requisitos funcionais RQF1 a RQF11, citados pelos identificadores nas seções seguintes, cobrem o acesso com credenciais institucionais (RQF1), a pesquisa de mídias e a solicitação da transcrição (RQF2 e RQF3), o acompanhamento do status (RQF4), a listagem, a abertura, o \textit{download} e a exclusão de transcrições (RQF5, RQF6, RQF8 e RQF9), o chat com a IA sobre uma transcrição (RQF7 e RQF10) e o encerramento da sessão (RQF11).
+    Algumas fronteiras de escopo restringem o que pode ser modelado. As mídias são incluídas nos processos por atores externos, como polícia e cartórios, dentro do Sistema Processos. O serviço apenas lê processos e mídias pela API desse sistema e nunca escreve nele, e o promotor não faz \textit{upload} de arquivos. O serviço confia na decisão de autorização por processo devolvida por essa API, mas não confia no conteúdo do arquivo recebido, cujo formato, tamanho e ausência de conteúdo malicioso são validados antes da cópia para o Storage. O cadastro e a desativação de promotores ficam no provedor de identidade institucional: o Backend apenas valida o token de identidade emitido por ele e cria a sessão local. No chat, o Backend chama a IA diretamente, e o histórico da conversa fica em memória e é descartado quando o chat é encerrado. A Tabela~\ref{tab:ativos} lista os ativos que orientaram a modelagem de ameaças.
 
     \begin{table}[htbp]
         \centering
@@ -108,7 +114,7 @@
 
     \begin{table}[htbp]
         \centering
-        \caption{Ameaças identificadas com o STRIDE. Categorias: S, falsificação de identidade; T, adulteração; I, divulgação de informação; D, negação de serviço; E, elevação de privilégio.}
+        \caption{Ameaças identificadas com o STRIDE}
         \label{tab:stride}
         \footnotesize
         \begin{tabular}{|c|p{8.4cm}|c|p{2.8cm}|}
@@ -150,7 +156,7 @@
         \end{tabular}
     \end{table}
 
-    A predominância da elevação de privilégio reflete o desenho do serviço, compartilhado por promotores que não devem ver os dados uns dos outros: boa parte das ameaças descreve um usuário ou componente legítimo que alcança dados além do que deveria. A AME1, narrada no caso de abuso CAE1, é o caso mais direto: um promotor autenticado troca o identificador da transcrição na requisição e, se o Backend não conferir a quem ela pertence, lê ou exclui a transcrição de um colega e descobre em quais processos ele atua. Essa falha corresponde à quebra de autorização em nível de objeto, primeira posição do OWASP API Security Top 10 \cite{owasp:api10}. A AME2 é um exemplo do problema do procurador confuso \cite{hardy:88}.
+    A predominância da elevação de privilégio reflete o desenho do serviço, compartilhado por promotores que não devem ver os dados uns dos outros: boa parte das ameaças descreve um usuário ou componente legítimo que alcança dados além do que deveria. A AME1 é o caso mais direto: um promotor autenticado troca o identificador da transcrição na requisição e, se o Backend não conferir a quem ela pertence, lê ou exclui a transcrição de um colega e descobre em quais processos ele atua. Essa falha corresponde à quebra de autorização em nível de objeto, primeira posição do OWASP API Security Top 10 \cite{owasp:api10}. A AME2 é um exemplo do problema do procurador confuso \cite{hardy:88}.
     A credencial do Backend na API do Sistema Processos alcança todos os processos do Estado, e a autorização por processo depende da identidade do promotor que o Backend repassa. Se essa identidade vier de um campo da requisição, e não da sessão, um promotor consulta processos que não são seus com a autoridade do Backend. A AME3 parte do fato de o provedor de identidade atender todo o Ministério Público: um token legítimo, emitido para outro sistema ou para um servidor que não é promotor, abre uma sessão se o Backend não conferir a audiência do token e o papel do usuário.
 
     Outro grupo de ameaças explora a confiança entre componentes internos. Na AME4, qualquer máquina que alcance o \textit{endpoint} de atualização de status marca transcrições como finalizadas e aponta o registro para outro objeto do Storage. Na AME5, quem consegue publicar na fila envia pedidos com caminhos arbitrários, e o Módulo IA, que tem acesso a todo o Storage, executa-os. Nesse cenário, o \textit{hash} da mídia incluído na mensagem não protege, porque quem forja a mensagem calcula o \textit{hash} do arquivo para o qual ela aponta. A AME6 dispensa até mesmo uma conta no sistema: uma parte do processo junta a ele uma mídia preparada para explorar o decodificador de áudio ou vídeo, e o código malicioso é executado com a credencial do Módulo IA quando um promotor, de boa-fé, pede a transcrição.
@@ -167,13 +173,13 @@
 
     \subsection{Estratégias e plano de tratamento}
 
-    O tratamento seguiu o NIST CSF 2.0, cujas seis funções organizam as atividades de segurança: Govern (políticas e responsabilidades), Identify (avaliação dos riscos e registro das decisões), Protect (salvaguardas preventivas), Detect (monitoramento e análise de eventos), Respond (mitigação de incidentes) e Recover (restauração após incidentes). O plano usa as categorias GV.PO, ID.RA, PR.AA, PR.DS, PR.PS, PR.IR, DE.CM, DE.AE e RS.MI; Recover não recebeu ação nova, porque a restauração usa o backup diário previsto no requisito RQNF5.7.
+    O tratamento seguiu o NIST CSF 2.0, cujas seis funções organizam as atividades de segurança: Govern (políticas e responsabilidades), Identify (avaliação dos riscos e registro das decisões), Protect (salvaguardas preventivas), Detect (monitoramento e análise de eventos), Respond (mitigação de incidentes) e Recover (restauração após incidentes). O plano usa as categorias GV.PO, ID.RA, PR.AA, PR.DS, PR.PS, PR.IR, DE.CM, DE.AE e RS.MI; Recover não recebeu ação nova, porque a restauração usa o backup diário previsto como um dos requisitos não funcionais do sistema.
 
     Para cada risco foi escolhida uma de três estratégias: reduzir, com controles que diminuem a probabilidade ou o impacto; aceitar, por decisão registrada do responsável e com monitoramento; ou evitar, eliminando a condição que permite o risco, opção que nenhum risco exigiu. A Tabela~\ref{tab:riscos} resume, para cada risco, o nível inicial, a estratégia, o controle principal, as funções do CSF e o nível residual esperado após os controles, estimado com a mesma escala. Os controles preventivos reduzem a probabilidade; os que limitam as consequências reduzem o impacto.
 
     \begin{table}[htbp]
         \centering
-        \caption{Riscos avaliados, com o nível inicial seguido da pontuação, a estratégia, o controle principal, as funções do NIST CSF 2.0 e o nível residual esperado. Cada risco RI\textit{n} corresponde à ameaça AME\textit{n}.}
+        \caption{Riscos avaliados}
         \label{tab:riscos}
         \footnotesize
         \setlength{\tabcolsep}{4pt}
@@ -208,7 +214,7 @@
             \hline
             RI13 & Alto (12) & Reduzir & Segundo fator obrigatório, conferido pelo \textit{claim} \texttt{amr}; alerta em acesso de origem nunca usada, com confirmação e revogação de sessões. & PR.AA, DE.AE, RS.MI & Médio (8) \\
             \hline
-            RI14 & Baixo (4) & Aceitar & Sem controle novo; valem o bloqueio de sobrescrita (RQNF6.2) e os eventos de auditoria (RQNF6.3). & ID.RA, DE.CM & Baixo (4) \\
+            RI14 & Baixo (4) & Aceitar & Sem controle novo; valem o bloqueio de sobrescrita e os eventos de auditoria . & ID.RA, DE.CM & Baixo (4) \\
             \hline
             RI15 & Médio (8) & Reduzir & \textit{Hash} da mídia na mensagem assinada e gravação no Storage só pelo Backend; divergência gera falha e alerta. & PR.DS, PR.AA, DE.AE & Baixo (4) \\
             \hline
@@ -228,11 +234,11 @@
     \section{Arquitetura Segura}
     \label{sec:arquitetura-segura}
 
-    Três riscos da Seção~\ref{sec:riscos} orientaram a arquitetura, um em cada ponto de confiança do serviço: RI01, na autorização do Backend; RI13, na autenticação do promotor; e RI04, na autenticação entre serviços. RI07 ficou de fora por ser aceito, e RI02 e RI03 são cobertos pelas mesmas decisões de RI01 e RI13, porque a identidade repassada ao Sistema Processos passa a vir só da sessão e o token passa a ser validado por audiência e papel. Cada risco gerou um requisito de segurança derivado do controle do plano de tratamento, com um critério de verificação, e recebeu uma vulnerabilidade de catálogo que o descreve (Tabela~\ref{tab:requisitos}).
+    Três riscos da Seção~\ref{sec:riscos} orientaram a arquitetura, um em cada ponto de confiança do serviço: RI01, na autorização do Backend; RI13, na autenticação do promotor; e RI04, na autenticação entre serviços. RI07 ficou de fora por ser aceito, e RI02 e RI03 são cobertos pelas mesmas decisões de RI01 e RI13, porque a identidade repassada ao Sistema Processos passa a vir só da sessão e o token passa a ser validado por audiência e papel. Cada risco gerou um requisito de segurança derivado do controle do plano de tratamento, com um critério de verificação, e recebeu uma vulnerabilidade de catálogo que o descreve. A Tabela~\ref{tab:requisitos} apresenta esses requisitos, seus critérios de verificação e as vulnerabilidades associadas.
 
     \begin{table}[htbp]
         \centering
-        \caption{Requisitos de segurança, com o risco de origem, o critério de verificação e a vulnerabilidade de catálogo que cada um trata.}
+        \caption{Requisitos de segurança.}
         \label{tab:requisitos}
         \footnotesize
         \setlength{\tabcolsep}{4pt}
@@ -240,11 +246,11 @@
             \hline
             \textbf{ID} & \textbf{Requisito} & \textbf{Critério de verificação} & \textbf{Vulnerabilidade} \\
             \hline
-            RS01 (RI01) & O Backend confere, em toda rota que recebe identificador de transcrição ou chat (RQF4, RQF6 a RQF10), que o recurso pertence ao promotor da sessão, e gera esses identificadores como UUID versão 4. & Com sessões de dois promotores, A e B, cada rota chamada por A com identificador de B responde acesso negado, sem dado, sem alteração e com alerta; identificadores criados em sequência não têm relação entre si. & V01: autorização contornada por chave controlada pelo usuário. CWE-639 e CWE-340; OWASP Top 10 2021 A01; API Security Top 10 2023 API1; ASVS 5.0 8.2.2 e 8.3.1. \\
+            RS01 (RI01) & O Backend confere, em toda rota que recebe identificador de transcrição ou chat, que o recurso pertence ao promotor da sessão, e gera esses identificadores como UUID versão 4. & Com sessões de dois promotores, A e B, cada rota chamada por A com identificador de B responde acesso negado, sem dado, sem alteração e com alerta; identificadores criados em sequência não têm relação entre si. & V01: autorização contornada por chave controlada pelo usuário. CWE-639 e CWE-340; OWASP Top 10 2021 A01; API Security Top 10 2023 API1; ASVS 5.0 8.2.2 e 8.3.1. \\
             \hline
-            RS02 (RI13) & O Backend cria a sessão (RQF1) somente a partir de token de identidade que comprove segundo fator, pelo \textit{claim} \texttt{amr} contendo \texttt{mfa} \cite{rfc8176}, e recusa qualquer outro token, mesmo com assinatura, emissor, audiência e prazo válidos. & Token assinado pelo provedor, válido, mas sem indicação de segundo fator, não cria sessão e não abre nenhuma rota de dados; o mesmo token com \texttt{mfa} cria a sessão. & V02: autenticação de fator único. CWE-308; OWASP Top 10 2021 A07; ASVS 5.0 6.3.3 e 10.3.4. \\
+            RS02 (RI13) & O Backend cria a sessão somente a partir de token de identidade que comprove segundo fator, pelo \textit{claim} \texttt{amr} contendo \texttt{mfa} \cite{rfc8176}, e recusa qualquer outro token, mesmo com assinatura, emissor, audiência e prazo válidos. & Token assinado pelo provedor, válido, mas sem indicação de segundo fator, não cria sessão e não abre nenhuma rota de dados; o mesmo token com \texttt{mfa} cria a sessão. & V02: autenticação de fator único. CWE-308; OWASP Top 10 2021 A07; ASVS 5.0 6.3.3 e 10.3.4. \\
             \hline
-            RS03 (RI04) & O \textit{endpoint} de status (RQF4) aceita somente chamadas com TLS mútuo e o certificado de cliente exclusivo do Módulo IA, recebe apenas identificador, status e \textit{hash} do texto ou motivo da falha, deriva o caminho no Storage do identificador e não altera transcrição finalizada. & Chamadas sem certificado, com certificado de outro serviço ou revogado são recusadas antes de ler o registro; chamadas com campo de caminho ou que mudam transcrição finalizada são recusadas sem alterar nada; cada recusa gera alerta. & V03: falta de autenticação em função crítica. CWE-306 e CWE-73; OWASP Top 10 2021 A07; API Security Top 10 2023 API2; ASVS 5.0 12.1.3 e 12.3.5. \\
+            RS03 (RI04) & O \textit{endpoint} de status aceita somente chamadas com TLS mútuo e o certificado de cliente exclusivo do Módulo IA, recebe apenas identificador, status e \textit{hash} do texto ou motivo da falha, deriva o caminho no Storage do identificador e não altera transcrição finalizada. & Chamadas sem certificado, com certificado de outro serviço ou revogado são recusadas antes de ler o registro; chamadas com campo de caminho ou que mudam transcrição finalizada são recusadas sem alterar nada; cada recusa gera alerta. & V03: falta de autenticação em função crítica. CWE-306 e CWE-73; OWASP Top 10 2021 A07; API Security Top 10 2023 API2; ASVS 5.0 12.1.3 e 12.3.5. \\
             \hline
         \end{tabular}
     \end{table}
@@ -264,7 +270,7 @@
     \label{sec:codigo-seguro}
 
     As decisões DA01 e DA02 da Seção~\ref{sec:arquitetura-segura} foram implementadas em um protótipo do serviço de transcrição, escrito em Java 21 com Spring Boot e executado por Docker Compose. A escolha considerou a criticidade dos riscos e a possibilidade de demonstrar os controles por testes automatizados.
-    O protótipo cobre o necessário para exercitar as práticas: criação e encerramento de sessão (RQF1 e RQF11), listagem, abertura e exclusão de transcrições (RQF5, RQF6 e RQF9), um provedor de identidade simulado e um registro de transcrições em banco H2 em memória com dados de dois promotores.
+    O protótipo cobre o necessário para exercitar as práticas: criação e encerramento de sessão, listagem, abertura e exclusão de transcrições, um provedor de identidade simulado e um registro de transcrições em banco H2 em memória com dados de dois promotores.
     Os testes de segurança usam JUnit 5 com MockMvc e inicializam a aplicação inteira.
     Em cada prática a ordem de trabalho foi a mesma: a tabela de testes entrou primeiro no documento, depois a classe de teste, que falhou, e por fim a implementação, que a fez passar.
 
@@ -374,17 +380,37 @@
     \section{Monitoramento e Detecção de Intrusões}
     \label{sec:monitoramento}
 
-    A fazer
+    A aplicação dos controles preventivos descritos nas Seções~\ref{sec:arquitetura-segura} e \ref{sec:codigo-seguro} não elimina a necessidade de observação em operação. A prevenção responde a uma tentativa isolada, mas não revela uma sequência: um promotor pode receber 403 em várias tentativas de acessar recursos de outro promotor sem que o sistema identifique a campanha de enumeração. Do mesmo modo, credenciais legítimas podem ser usadas por um atacante, caso em que o Backend considerará a requisição válida. Esse complemento entre prevenção e detecção corresponde às funções Detect e Respond do NIST CSF 2.0 \cite{nist:csf2}.
+
+    Para a detecção no nível da aplicação, o Backend e o Módulo IA deveriam gerar eventos associados ao instante em UTC, ao componente, à operação ou rota, ao código de resposta e ao identificador do promotor na sessão. Esses eventos deveriam distinguir autenticações recusadas, acessos negados por propriedade, criação e encerramento de sessão, alterações de estado e falhas de integridade. O conteúdo das mídias e das transcrições, mensagens de chat e tokens não precisam ser registrados. Uma implementação adequada centralizaria os registros em armazenamento somente append, fora da credencial dos componentes monitorados. No protótipo, a classe \texttt{Auditoria} já separa eventos de alertas e registra, sem informações sensíveis, o token recusado e o acesso negado por propriedade definidos pelos requisitos RS01 e RS02. Esses registros são a base dos riscos RI01 e RI13, já vinculados às práticas da Seção~\ref{sec:codigo-seguro}.
+
+    A partir desses eventos, são necessárias regras de assinatura e de anomalia. Regras de assinatura contam ocorrências conhecidas em janelas temporais, como tokens recusados repetidamente ou sucessivos acessos negados a recursos de terceiros. Regras unitárias são apropriadas para controles críticos: a falha da autenticação mútua no \textit{endpoint} de status (RI04), a assinatura inválida ou o \textit{hash} divergente na fila (RI05, RI15 e RI16) devem gerar alerta imediatamente. Regras de anomalia devem comparar origem e volume de downloads com o histórico de cada promotor, para tratar riscos como RI13 e o aceite do RI07. Uma origem inédita, isoladamente, não prova comprometimento e precisa de triagem antes de ser interpretada como incidente.
+
+    Ao receber um alerta, a equipe primeiro verifica consistência e explicações legítimas; em seguida contém a atividade suspeita, preserva evidências e investiga acesso efetivo ou alteração de estado. Dependendo do caso, podem ser revogadas sessões, bloqueadas origens ou suspensas mensagens da fila. Confirmada a causa, credenciais e certificados comprometidos são substituídos e a correção é validada antes da retomada normal. Alertas alta severidade relativos a controle entre serviços ou integridade devem ser escalados imediatamente, enquanto alertas médios passam por triagem e escalonamento por recorrência. Os tempos de geração, contenção e encerramento, os falsos positivos e os incidentes confirmados permitem revisar a eficácia das regras. Assim, o monitoramento cobre também riscos aceitos ou parcialmente prevenidos: o RI07 continua sem controle técnico que impeça o vazamento, mas o registro de \textit{downloads} oferece evidência para investigação; o risco RI10, aceito, é acompanhado pelas falhas de processamento da IA.
 
     \section{Pipeline DevSecOps}
     \label{sec:devsecops}
 
-    A fazer
+    O \textit{pipeline} proposto integra as atividades realizadas nas etapas anteriores ao ciclo de entrega. Ele começa no planejamento com STRIDE, casos de abuso e avaliação dos riscos RI01 a RI16; segue pelos requisitos RS01 a RS03, pelas decisões DA01 a DA03 e pela implementação das práticas de segurança; passa pelos testes TS01 a TS06, pela sessão dinâmica do ZAP e pelo monitoramento em operação. Um incidente ou uma ameaça nova retorna a alteração ao planejamento, atualizando ameaças e riscos antes de nova implementação. Essa sequência converge com o SSDF, que incorpora práticas de segurança ao desenvolvimento e à manutenção \cite{nist:ssdf}.
+
+    O \textit{build} atual já fornece dois gates efetivos. O Dockerfile executa o \texttt{package} Maven na imagem intermediária e impede a construção final quando a suíte falha; a regra TS01 ou TS03 reprovada indica sessão sem segundo fator, enquanto TS04 ou TS06 reprovado indica falha de propriedade sobre transcrição, conforme demonstrado na Seção~\ref{sec:codigo-seguro}. A verificação com ZAP da Seção~\ref{sec:verificacao} constitui o próximo gate: uma resposta diferente da esperada no roteiro ou um alerta sem análise registrada impede a implantação. Por não testar diretamente a lógica de negócio, essa etapa deve ser complementar aos testes JUnit, e não substituí-los.
+
+    Antes da implantação, o \textit{pipeline} deve ainda incorporar análise de segredos no repositório e no histórico, análise estática Java e verificação das dependências. Ferramentas como gitleaks, SpotBugs com FindSecBugs e OWASP Dependency-Check podem produzir essas evidências na fase de \texttt{verify}. Segmentos como \texttt{nimbus-jose-jwt} e \texttt{poi-ooxml}, presentes no arquivo de dependências Maven do protótipo, recebem dados externos e exigem rastreamento por CVE e SBOM. Depois do \texttt{docker build}, o Trivy deve analisar a imagem final e gerar um SBOM; a promoção deve usar o digest aprovado, não uma tag mutável, e conservar commit, versão dos scanners e relatório.
+    Os gates devem diferenciar falha a corrigir de risco formalmente aceito. Testes reprovados, controle de acesso divergente e segredo exposto exigem correção e revogação ou substituição do segredo; já uma vulnerabilidade sem correção disponível em dependência ou imagem pode seguir somente com decisão registrada de risco, justificativa e prazo de revisão. Padrões semelhantes foram adotados no plano para os riscos aceitos RI07, RI10 e RI14. Vulnerabilidades altas ou críticas sem correção disponível, por sua vez, devem bloquear a promoção até essa decisão.
+
+    Ao fim, uma imagem aprovada é implantada com um usuário não privilegiado, com segredos fora do repositório e da imagem e com TLS mútuo no \textit{endpoint} de status previsto pela decisão DA03. Os eventos E1 a E11 da detecção são coletados em operação, e um incidente observado reinicia o ciclo no planejamento. O \textit{pipeline} assim mantém rastreabilidade entre ameaças, requisitos, código, verificações e decisões: as evidências não são apenas anexadas ao projeto, mas tornam-se condições explícitas para continuar ou corrigir o sistema.
+
 
     \section{Conclusão}
     \label{sec:conclusao}
 
-    A fazer
+    Este artigo aplicou práticas de desenvolvimento seguro a um serviço de transcrição de mídias por IA para um Ministério Público estadual, da modelagem de ameaças ao planejamento do \textit{pipeline} de entrega. A modelagem com STRIDE levantou 16 ameaças, que viraram 16 riscos avaliados e tratados segundo o NIST CSF 2.0. Os três riscos que orientaram a arquitetura (RI01, RI13 e RI04) geraram os requisitos RS01 a RS03 e as decisões DA01
+    a DA03, e duas dessas decisões foram implementadas em um protótipo com os testes escritos antes do código. O resultado principal é a rastreabilidade: cada controle implementado pode ser seguido da ameaça que o motivou até o teste e a evidência de verificação que o comprovam, e as mesmas evidências passam a ser condições do \textit{pipeline}.
+
+    No protótipo, os nove métodos de teste passam, e o \textit{build} da imagem impede a execução quando algum falha. A rodada do ZAP não encontrou alerta de risco alto, e os três achados analisados vêm da falta de cabeçalhos de segurança, que se corrige com um único filtro. A experiência também mostrou limites. O \textit{scanner} não avalia lógica de negócio, e por isso a autorização por propriedade e a exigência de segundo fator só ficam comprovadas pelos testes automatizados e pelo registro do tráfego. O caso é fictício, o provedor de identidade é simulado, o tráfego do ambiente de testes não usa TLS, e a DA03 não foi implementada, porque depende do Módulo IA. Além disso, o RI07 permanece muito alto: nenhum controle técnico impede que uma transcrição baixada seja levada a outro serviço, e o risco fica aceito pela gestão, com o registro de \textit{downloads} como apoio a uma investigação.
+
+    Como trabalhos futuros, ficam a implementação do filtro de cabeçalhos e da autenticação por TLS mútuo no \textit{endpoint} de status (DA03), a geração dos eventos de detecção definidos na Seção~\ref{sec:monitoramento} e a execução do \textit{pipeline} proposto na Seção~\ref{sec:devsecops}, com as análises de segredos, código, dependências e imagem. Também falta confirmar, com os responsáveis pelo provedor de identidade, os controles de
+    RI03 e RI13 que dependem dele.
 
     \bibliographystyle{sbc}
     \bibliography{sbc-template}
