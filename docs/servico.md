@@ -54,10 +54,12 @@ A tabela abaixo descreve cada componente ilustrado no digrama high-level da apli
 | Backend | Serviço web que recebe requisições do usuário. Interage com API que busca informações dos processos e envia para a fila a solicitação de transcrição |
 | Provedor de Identidade | Serviço de autenticação institucional do Ministério Público (SSO). Valida as credenciais do promotor e emite o token de identidade que o Backend usa para criar a sessão |
 | Integração | API do Sistema Processos, consumida diretamente pelo Backend. Não é um serviço próprio deste sistema |
-| Sistema Processos | Sistema do Estado com as informações dos processos e mídias |
+| * **Sistema Processos** | Sistema do Estado com as informações dos processos e mídias |
 | Storage | Serviço de armazenamento na nuvem que vai persistir as mídias e suas transcrições |
 | Enfileiramento | Sistema de filas para permitir o processamento assíncrono |
 | Módulo I.A | Serviço python que "escuta" a fila e gerencia as requisições de transcrição. Envia a mídia para a I.A degravar e formata a saída para persistir a transcrição no formato ideal.
 | I.A | Serviço de I.A utilizado via API |
+
+* ATENÇÃO: O **Sistema Processos** é um sistema do próprio estado que armazena as informações dos processos e as mídias. Usamos esse nome genérico para não identificar o nome real desse sistema.
 
 ![hld](../resources/hldesign.png)
