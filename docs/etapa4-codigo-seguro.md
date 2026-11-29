@@ -20,11 +20,11 @@ Os testes usam JUnit 5 com MockMvc. Cada teste sobe a aplicação inteira, inclu
 
 | Item | Referência |
 | --- | --- |
-| Risco | RI13 (AME13), ALTO: atacante com senha roubada age como promotor em todos os processos dele |
-| Requisito de segurança | RS02: o Backend cria a sessão somente a partir de token de identidade que comprove segundo fator, pelo claim `amr` contendo `mfa` (RFC 8176), e recusa qualquer outro token mesmo com assinatura, emissor, audiência e prazo válidos |
-| Vulnerabilidade | V02: CWE-308 (autenticação de fator único) |
-| Decisão de arquitetura | DA02, seção 4 da Etapa 3 |
-| Caso de uso e tela | RQF1, tela T1 |
+| Risco | [RI13](etapa2-analise-de-risco.md#tabela-de-registro-dos-riscos) ([AME13](etapa1-modelagem-ameacas.md#1-tabela-stride)), ALTO: atacante com senha roubada age como promotor em todos os processos dele |
+| Requisito de segurança | [RS02](etapa3-arquitetura-segura.md#1-requisitos-de-segurança): o Backend cria a sessão somente a partir de token de identidade que comprove segundo fator, pelo claim `amr` contendo `mfa` (RFC 8176), e recusa qualquer outro token mesmo com assinatura, emissor, audiência e prazo válidos |
+| Vulnerabilidade | [V02](etapa3-arquitetura-segura.md#2-vulnerabilidades-catalogadas): CWE-308 (autenticação de fator único) |
+| Decisão de arquitetura | [DA02](etapa3-arquitetura-segura.md#4-decisões-de-arquitetura), seção 4 da Etapa 3 |
+| Caso de uso e tela | [RQF1](requisitos.md), tela T1 |
 
 A conta do promotor é institucional e a senha pode vazar por phishing ou reutilização. Se o Backend aceita qualquer token assinado pelo provedor, uma senha roubada vira sessão válida. A prática escolhida faz o Backend verificar a cadeia inteira do token e, além dela, exigir a prova do segundo fator, para que um token emitido só com senha não abra sessão nenhuma.
 
@@ -103,11 +103,11 @@ Na interface, o botão "Simular login sem segundo fator" da tela T1 reproduz o T
 
 | Item | Referência |
 | --- | --- |
-| Risco | RI01 (AME1), MUITO ALTO: promotor troca o id e lê ou apaga transcrição de colega |
-| Requisito de segurança | RS01: toda rota que recebe um id de transcrição confere que o recurso pertence ao promotor da sessão antes de executar a operação, e os ids são UUID v4 |
-| Vulnerabilidade | V01: CWE-639 (autorização contornada por chave controlada pelo usuário) e CWE-340 (ids previsíveis) |
-| Decisão de arquitetura | DA01, seção 4 da Etapa 3 |
-| Casos de uso e telas | RQF6 (abrir) e RQF9 (excluir), telas T3 e T4 |
+| Risco | [RI01](etapa2-analise-de-risco.md#tabela-de-registro-dos-riscos) ([AME1](etapa1-modelagem-ameacas.md#1-tabela-stride)), MUITO ALTO: promotor troca o id e lê ou apaga transcrição de colega |
+| Requisito de segurança | [RS01](etapa3-arquitetura-segura.md#1-requisitos-de-segurança): toda rota que recebe um id de transcrição confere que o recurso pertence ao promotor da sessão antes de executar a operação, e os ids são UUID v4 |
+| Vulnerabilidade | [V01](etapa3-arquitetura-segura.md#2-vulnerabilidades-catalogadas): CWE-639 (autorização contornada por chave controlada pelo usuário) e CWE-340 (ids previsíveis) |
+| Decisão de arquitetura | [DA01](etapa3-arquitetura-segura.md#4-decisões-de-arquitetura), seção 4 da Etapa 3 |
+| Casos de uso e telas | [RQF6](requisitos.md) (abrir) e [RQF9](requisitos.md) (excluir), telas T3 e T4 |
 
 O problema típico está em carregar o registro pelo id e só depois, em cada rota, lembrar de comparar o dono com a sessão. Basta uma rota sem a comparação para o id de um colega abrir, baixar ou apagar a transcrição dele. A prática escolhida tira a decisão do controller: a consulta ao registro já recebe o promotor da sessão, então não existe caminho de código que carregue um registro alheio.
 
@@ -191,7 +191,7 @@ Na interface, o roteiro do README do protótipo reproduz o TS04 com dois promoto
 
 | Prática | Risco | Requisito | Vulnerabilidade | Decisão | Testes | Código principal |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1. Sessão só com segundo fator | RI13 | RS02 | V02 | DA02 | TS01 a TS03 | `TokenIdentidadeValidador`, `SessaoController`, `SessaoStore`, `IdpConfig` |
-| 2. Autorização por propriedade do recurso | RI01 | RS01 | V01 | DA01 | TS04 a TS06 | `TranscricaoRepository`, `TranscricaoController`, `Auditoria`, `SessaoFilter` |
+| 1. Sessão só com segundo fator | [RI13](etapa2-analise-de-risco.md#tabela-de-registro-dos-riscos) | [RS02](etapa3-arquitetura-segura.md#1-requisitos-de-segurança) | [V02](etapa3-arquitetura-segura.md#2-vulnerabilidades-catalogadas) | [DA02](etapa3-arquitetura-segura.md#4-decisões-de-arquitetura) | TS01 a TS03 | `TokenIdentidadeValidador`, `SessaoController`, `SessaoStore`, `IdpConfig` |
+| 2. Autorização por propriedade do recurso | [RI01](etapa2-analise-de-risco.md#tabela-de-registro-dos-riscos) | [RS01](etapa3-arquitetura-segura.md#1-requisitos-de-segurança) | [V01](etapa3-arquitetura-segura.md#2-vulnerabilidades-catalogadas) | [DA01](etapa3-arquitetura-segura.md#4-decisões-de-arquitetura) | TS04 a TS06 | `TranscricaoRepository`, `TranscricaoController`, `Auditoria`, `SessaoFilter` |
 
 Para executar os testes e a aplicação com Docker Compose, ver o [README do protótipo](../prototipo/README.md). O item 21.2 do enunciado permite pseudocódigo, mas o grupo optou por código executável para que a Etapa 5 tenha um alvo real para a verificação de vulnerabilidades.

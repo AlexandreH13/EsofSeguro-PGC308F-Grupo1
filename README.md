@@ -30,6 +30,8 @@ npm run diagramas
 npm run mockups
 ```
 
+**Para navegar sobre as etapas exigidas na descrição do trabalho, siga os links abaixo**:
+
 * O documento [etapa1-modelagem-ameacas.md](docs/etapa1-modelagem-ameacas.md) possui a modelagem das ameaças utilizando o framework STRIDE.
 * O documento [etapa2-analise-de-risco.md](docs/etapa2-analise-de-risco.md) possui o levantamento e classificação dos riscos.
 * O documento [etapa2-tratamento-de-risco-nist.md](docs/etapa2-tratamento-de-risco-nist.md) possui o plano de tratamento dos riscos com o NIST CSF 2.0, o risco residual e a ordem de implementação.
@@ -37,4 +39,5 @@ npm run mockups
 * O documento [etapa4-codigo-seguro.md](docs/etapa4-codigo-seguro.md) possui as duas práticas de código seguro, com os testes definidos antes da implementação, o código e as referências da OWASP. O código executável, com backend Java e interface estática, fica em [prototipo](prototipo), e o [README](prototipo/README.md) da pasta explica como executar.
 * O documento [etapa5-verificacao-vulnerabilidades.md](docs/etapa5-verificacao-vulnerabilidades.md) possui a sessão de verificação do protótipo com o ZAP, as evidências em [evidencias/etapa-5](evidencias/etapa-5) e a análise de três achados com as correções propostas.
 * O documento [etapa6-deteccao-de-intrusoes.md](docs/etapa6-deteccao-de-intrusoes.md) possui o conceito de detecção de intrusões, a diferença entre prevenir e detectar, os eventos que o serviço deveria registrar, as regras de detecção e a resposta ao alerta.
+* O documento [etapa7-pipeline-devsecops.md](docs/etapa7-pipeline-devsecops.md) possui a descrição da pipeline de DevSecOps sugerida para o case.
 * A pasta [artigo](artigo) tem o artigo no template SBC, espelho do projeto no Overleaf: [main.tex](artigo/main.tex), bibliografia, template, figuras e o [PDF compilado](artigo/main.pdf).
